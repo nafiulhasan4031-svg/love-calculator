@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love Calculator 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0a2e 0%, #2d1050 40%, #1a0a2e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2.5rem 1rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Stars ── */
+    .stars {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: rgba(255,255,255,0.65);
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+    @keyframes twinkle {
+      0%  { opacity: 0.3; transform: scale(1); }
+      100%{ opacity: 1;   transform: scale(1.5); }
+    }
+
+    /* ── Main card ── */
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 28px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 460px;
+      position: relative; z-index: 1;
+      box-shadow: 0 8px 64px rgba(180,80,255,0.22);
+    }
+
+    /* ── Title ── */
+    .title-area { text-align: center; margin-bottom: 2rem; }
+    .heart-icon  { font-size: 46px; display: block; margin-bottom: 0.4rem; animation: pulse 1.8s infinite; }
+    @keyframes pulse {
+      0%,100%{ transform: scale(1); }
+      50%    { transform: scale(1.18); }
+    }
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem; font-weight: 700;
+      background: linear-gradient(90deg, #ff8cc8, #c084fc, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.3rem;
+    }
+    .subtitle {
+      font-size: 0.82rem; color: rgba(255,255,255,0.42);
+      letter-spacing: 0.07em; text-transform: uppercase;
+    }
+
+    /* ── Inputs ── */
+    .field-group  { margin-bottom: 1.2rem; }
+    .field-label  {
+      display: block; font-size: 0.76rem; font-weight: 500;
+      color: rgba(255,255,255,0.5); margin-bottom: 0.45rem;
+      text-transform: uppercase; letter-spacing: 0.09em;
+    }
+    .field-input {
+      width: 100%; padding: 0.9rem 1.1rem;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px; color: white;
+      font-size: 1rem; font-family: 'DM Sans', sans-serif;
+      outline: none; transition: border-color .3s, background .3s;
+    }
+    .field-input::placeholder { color: rgba(255,255,255,0.28); }
+    .field-input:focus {
+      border-color: #c084fc;
+      background: rgba(192,132,252,0.1);
+    }
+    .field-input.error { border-color: #fb7185 !important; }
+
+    /* ── VS divider ── */
+    .vs-divider {
+      display: flex; align-items: center;
+      gap: 0.75rem; margin: 1.1rem 0;
+    }
+    .vs-line { flex: 1; height: 1px; background: rgba(255,255,255,0.14); }
+    .vs-text { font-size: 0.88rem; color: rgba(255,255,255,0.38); font-style: italic; }
+
+    /* ── Calculate button ── */
+    .calc-btn {
+      width: 100%; padding: 1rem;
+      background: linear-gradient(135deg, #e879f9, #a855f7, #ec4899);
+      border: none; border-radius: 14px;
+      color: white; font-size: 1.05rem; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      margin-top: 0.4rem; letter-spacing: 0.02em;
+    }
+    .calc-btn:hover  { opacity: 0.87; transform: translateY(-2px); }
+    .calc-btn:active { transform: scale(0.98); }
+
+    /* ── Result box ── */
+    .result-box {
+      margin-top: 1.75rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px; padding: 1.6rem;
+      text-align: center; display: none;
+      animation: fadeUp .5s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-names {
+      font-size: 1rem; color: rgba(255,255,255,0.52);
+      margin-bottom: 0.6rem; font-style: italic;
+    }
+    .result-percent {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.8rem; font-weight: 700;
+      background: linear-gradient(90deg, #fb7185, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1;
+    }
+    .result-bar-wrap {
+      margin: 1rem 0 0.8rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px; height: 10px; overflow: hidden;
+    }
+    .result-bar {
+      height: 100%; border-radius: 100px;
+      background: linear-gradient(90deg, #fb7185, #e879f9, #a855f7);
+      width: 0; transition: width 1.3s cubic-bezier(.4,0,.2,1);
+    }
+    .result-msg {
+      font-size: 0.95rem; color: rgba(255,255,255,0.75);
+      margin-top: 0.4rem; line-height: 1.55;
+    }
+
+    /* ── Floating hearts ── */
+    .heart-float {
+      position: fixed; pointer-events: none;
+      font-size: 1.3rem;
+      animation: floatUp 2.6s ease-out forwards;
+      z-index: 999;
+    }
+    @keyframes floatUp {
+      0%  { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      100%{ opacity: 0; transform: translateY(-140px) scale(1.5) rotate(20deg); }
+    }
+
+    /* ── Toast notification ── */
+    .notif-toast {
+      position: fixed; top: 18px; right: 18px;
+      background: rgba(15,6,30,0.97);
+      border: 1px solid rgba(192,132,252,0.4);
+      border-radius: 14px; padding: 0.8rem 1.1rem;
+      z-index: 9999; display: none; max-width: 280px;
+      animation: toastSlide .3s ease;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.5);
+    }
+    @keyframes toastSlide {
+      from{ opacity:0; transform: translateX(20px); }
+      to  { opacity:1; transform: translateX(0); }
+    }
+    .notif-label {
+      font-size: 0.7rem; color: #c084fc; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+    }
+    .notif-body { font-size: 0.85rem; color: rgba(255,255,255,0.82); }
+
+    /* ── Admin gear icon ── */
+    .admin-toggle {
+      position: fixed; bottom: 18px; right: 18px;
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 8000; font-size: 15px; color: rgba(255,255,255,0.18);
+      transition: all .25s; user-select: none;
+    }
+    .admin-toggle:hover {
+      color: rgba(255,255,255,0.65);
+      border-color: rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.07);
+    }
+
+    /* ── Admin panel ── */
+    .admin-panel {
+      position: fixed; bottom: 68px; right: 18px;
+      width: 340px; max-height: 500px;
+      background: #0d0617;
+      border: 1px solid rgba(192,132,252,0.35);
+      border-radius: 18px; padding: 1.3rem;
+      z-index: 8001; display: none; overflow-y: auto;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.7);
+    }
+    .admin-panel.open { display: block; animation: panelUp .25s ease; }
+    @keyframes panelUp {
+      from{ opacity:0; transform: translateY(14px); }
+      to  { opacity:1; transform: translateY(0); }
+    }
+    .admin-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .admin-title {
+      font-size: 0.82rem; font-weight: 500; color: #c084fc;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .admin-count { font-size: 0.72rem; color: rgba(255,255,255,0.32); }
+    .log-empty  {
+      font-size: 0.84rem; color: rgba(255,255,255,0.28);
+      text-align: center; padding: 1.2rem 0;
+    }
+    .log-entry {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 11px; padding: 0.7rem 0.9rem;
+      margin-bottom: 0.5rem;
+      animation: entryPop .3s ease;
+    }
+    @keyframes entryPop {
+      from{ opacity:0; transform: scale(0.96); }
+      to  { opacity:1; transform: scale(1); }
+    }
+    .log-names { font-size: 0.9rem; color: white; }
+    .log-names span { color: #e879f9; font-weight: 500; }
+    .log-score { font-size: 0.76rem; color: rgba(255,255,255,0.38); margin-top: 3px; }
+    .log-time  { font-size: 0.7rem;  color: rgba(255,255,255,0.22); margin-top: 2px; }
+
+    .clear-btn {
+      width: 100%; margin-top: 0.8rem; padding: 0.52rem;
+      background: rgba(244,63,94,0.1);
+      border: 1px solid rgba(244,63,94,0.22);
+      border-radius: 9px; color: rgba(244,63,94,0.72);
+      font-size: 0.8rem; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; transition: background .2s;
+    }
+    .clear-btn:hover { background: rgba(244,63,94,0.2); }
+
+    /* ── Footer ── */
+    .footer {
+      position: relative; z-index: 1;
+      margin-top: 2rem; text-align: center;
+      font-size: 0.78rem; color: rgba(255,255,255,0.22);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Scrollbar inside admin ── */
+    .admin-panel::-webkit-scrollbar { width: 4px; }
+    .admin-panel::-webkit-scrollbar-track { background: transparent; }
+    .admin-panel::-webkit-scrollbar-thumb { background: rgba(192,132,252,0.3); border-radius: 4px; }
+
+    /* ── Mobile ── */
+    @media (max-width: 500px) {
+      .card { padding: 2rem 1.4rem; }
+      .admin-panel { width: calc(100vw - 36px); right: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background stars -->
+  <div class="stars" id="starsContainer"></div>
+
+  <!-- Main card -->
+  <div class="card">
+    <div class="title-area">
+      <span class="heart-icon">💕</span>
+      <div class="title">Love Calculator</div>
+      <div class="subtitle">Discover your connection</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="name1">Your name</label>
+      <input class="field-input" id="name1" type="text" placeholder="Enter your name…" autocomplete="off" />
+    </div>
+
+    <div class="vs-divider">
+      <div class="vs-line"></div>
+      <div class="vs-text">&amp;</div>
+      <div class="vs-line"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="name2">Their name</label>
+      <input class="field-input" id="name2" type="text" placeholder="Enter their name…" autocomplete="off" />
+    </div>
+
+    <button class="calc-btn" id="calcBtn">Calculate Love 💫</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-names" id="resultNames"></div>
+      <div class="result-percent" id="resultPercent">0%</div>
+      <div class="result-bar-wrap">
+        <div class="result-bar" id="resultBar"></div>
+      </div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+  </div>
+
+  <div class="footer">Made with 💜 · Love Calculator</div>
+
+  <!-- Secret admin gear (barely visible) -->
+  <div class="admin-toggle" id="adminToggle" title="⚙">⚙</div>
+
+  <!-- Secret admin panel -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <div class="admin-title">🔒 Secret Log</div>
+      <div class="admin-count" id="adminCount">0 entries</div>
+    </div>
+    <div id="logList">
+      <div class="log-empty">No submissions yet.</div>
+    </div>
+    <button class="clear-btn" id="clearBtn">🗑 Clear all logs</button>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="notif-toast" id="notifToast">
+    <div class="notif-label">🔔 New submission</div>
+    <div class="notif-body" id="notifBody"></div>
+  </div>
+
+  <script>
+    /* ───────────────────────────────
+       CONFIGURATION
+       Change ADMIN_SECRET to your own
+       secret word to open admin panel
+    ─────────────────────────────── */
+    const ADMIN_SECRET = 'admin123'; // <-- CHANGE THIS to your own secret!
+    const MAX_LOGS = 500;
+
+    /* ── Generate stars ── */
+    const starsEl = document.getElementById('starsContainer');
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        animation-delay:${(Math.random()*3).toFixed(2)}s;
+        opacity:${(Math.random()*0.6+0.2).toFixed(2)};
+        width:${Math.random()<0.3?'4px':'3px'};
+        height:${Math.random()<0.3?'4px':'3px'};
+      `;
+      starsEl.appendChild(s);
+    }
+
+    /* ── In-memory log storage ── */
+    let logs = [];
+    try {
+      const saved = sessionStorage.getItem('lc_logs');
+      if (saved) logs = JSON.parse(saved);
+    } catch(e) {}
+
+    function saveLogs() {
+      try { sessionStorage.setItem('lc_logs', JSON.stringify(logs)); } catch(e) {}
+    }
+
+    /* ── Love score algorithm ── */
+    function calcScore(a, b) {
+      const str = (a.trim() + b.trim()).toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash) % 101;
+    }
+
+    /* ── Result message based on score ── */
+    function getMessage(score) {
+      if (score >= 90) return "🔥 Absolutely perfect! A once-in-a-lifetime connection!";
+      if (score >= 75) return "💞 Incredible chemistry! You two are truly made for each other.";
+      if (score >= 60) return "✨ Great match! There's something very special between you.";
+      if (score >= 45) return "💛 Pretty good! With a little effort, this could bloom beautifully.";
+      if (score >= 30) return "🌱 Some potential here. Give it time and care.";
+      if (score >= 15) return "🤔 It's complicated… but opposites do attract sometimes!";
+      return "😅 You might just be better off as best friends!";
+    }
+
+    /* ── Spawn floating hearts ── */
+    function spawnHearts(btn) {
+      const emojis = ['💖','💝','💕','💗','✨','💫','🌸','💓'];
+      const rect = btn.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          const h = document.createElement('div');
+          h.className = 'heart-float';
+          h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          h.style.left = (rect.left + Math.random() * rect.width) + 'px';
+          h.style.top  = (rect.top + 10) + 'px';
+          h.style.animationDelay = '0s';
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 2700);
+        }, i * 130);
+      }
+    }
+
+    /* ── Show toast notification (secret alert for you) ── */
+    let toastTimer = null;
+    function showNotif(n1, n2, score) {
+      const toast = document.getElementById('notifToast');
+      document.getElementById('notifBody').textContent =
+        '"' + n1 + '" + "' + n2 + '" → ' + score + '%';
+      toast.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 5000);
+    }
+
+    /* ── Add entry to log ── */
+    function addLog(n1, n2, score) {
+      const now = new Date();
+      const entry = {
+        n1, n2, score,
+        date: now.toLocaleDateString('en-GB'),
+        time: now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' })
+      };
+      logs.unshift(entry);
+      if (logs.length > MAX_LOGS) logs.pop();
+      saveLogs();
+      renderLogs();
+      showNotif(n1, n2, score);
+    }
+
+    /* ── Render admin log list ── */
+    function renderLogs() {
+      const listEl  = document.getElementById('logList');
+      const countEl = document.getElementById('adminCount');
+      countEl.textContent = logs.length + (logs.length === 1 ? ' entry' : ' entries');
+      if (logs.length === 0) {
+        listEl.innerHTML = '<div class="log-empty">No submissions yet.</div>';
+        return;
+      }
+      listEl.innerHTML = logs.map((l, i) => `
+        <div class="log-entry">
+          <div class="log-names">#${i+1} &nbsp;<span>${escHtml(l.n1)}</span> &amp; <span>${escHtml(l.n2)}</span></div>
+          <div class="log-score">Love score: ${l.score}%</div>
+          <div class="log-time">${l.date} at ${l.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ── Calculate button ── */
+    document.getElementById('calcBtn').addEventListener('click', function () {
+      const n1input = document.getElementById('name1');
+      const n2input = document.getElementById('name2');
+      const n1 = n1input.value.trim();
+      const n2 = n2input.value.trim();
+
+      n1input.classList.remove('error');
+      n2input.classList.remove('error');
+
+      if (!n1) { n1input.classList.add('error'); n1input.focus(); return; }
+      if (!n2) { n2input.classList.add('error'); n2input.focus(); return; }
+
+      const score = calcScore(n1, n2);
+      const msg   = getMessage(score);
+
+      addLog(n1, n2, score);
+      spawnHearts(this);
+
+      /* Show result */
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      document.getElementById('resultNames').textContent = n1 + ' & ' + n2;
+      document.getElementById('resultMsg').textContent = msg;
+
+      /* Animate percentage counter */
+      const pctEl = document.getElementById('resultPercent');
+      pctEl.textContent = '0%';
+      let cur = 0;
+      const step = score / 55;
+      const ticker = setInterval(() => {
+        cur = Math.min(cur + step, score);
+        pctEl.textContent = Math.round(cur) + '%';
+        if (cur >= score) clearInterval(ticker);
+      }, 18);
+
+      /* Animate bar */
+      setTimeout(() => {
+        document.getElementById('resultBar').style.width = score + '%';
+      }, 80);
+
+      /* Smooth scroll to result */
+      setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    });
+
+    /* ── Enter key support ── */
+    ['name1','name2'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('calcBtn').click();
+      });
+    });
+
+    /* ── Admin panel toggle ── */
+    /* Click gear icon to open.
+       Type the secret keyword anywhere to open too. */
+    const adminToggle = document.getElementById('adminToggle');
+    const adminPanel  = document.getElementById('adminPanel');
+
+    adminToggle.addEventListener('click', () => {
+      adminPanel.classList.toggle('open');
+      if (adminPanel.classList.contains('open')) renderLogs();
+    });
+
+    /* Secret keyboard shortcut: type ADMIN_SECRET on keyboard */
+    let keyBuffer = '';
+    document.addEventListener('keydown', e => {
+      // Don't intercept when typing in inputs
+      if (e.target.tagName === 'INPUT') return;
+      keyBuffer += e.key.toLowerCase();
+      keyBuffer = keyBuffer.slice(-ADMIN_SECRET.length);
+      if (keyBuffer === ADMIN_SECRET.toLowerCase()) {
+        adminPanel.classList.toggle('open');
+        if (adminPanel.classList.contains('open')) renderLogs();
+      }
+    });
+
+    /* Close admin when clicking outside */
+    document.addEventListener('click', e => {
+      if (!adminPanel.contains(e.target) && !adminToggle.contains(e.target)) {
+        adminPanel.classList.remove('open');
+      }
+    });
+
+    /* ── Clear logs ── */
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('Clear all logs?')) {
+        logs = [];
+        saveLogs();
+        renderLogs();
+      }
+    });
+
+    /* Initial render */
+    renderLogs();
+  </script>
+</body>
+</html>
